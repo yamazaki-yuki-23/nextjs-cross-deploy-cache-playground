@@ -49,3 +49,5 @@ step "8. キーを設定せず、.next を消してからもう一度デプロ�
 CLEAN=1 deploy "" ""
 step "9. 手順5・6と同じキー K4 を build にだけ渡し、.next を消してからデプロイ"
 CLEAN=1 deploy "$K4" ""
+step "10. 同じキー K4 を build と start の両方に渡す（渡し方だけを変える）"
+deploy "$K4" "$K4"
