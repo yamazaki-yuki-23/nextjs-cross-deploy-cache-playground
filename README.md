@@ -6,9 +6,9 @@ Next.js 16.5 で入ったクロスデプロイキャッシュ（`'use cache: rem
 
 ## 環境
 
-- Next.js 16.5.0（Turbopack）
+- Next.js 16.5.0（`next build` の既定の Turbopack でビルド）
 - React 19.3.1
-- Node.js 26.12.0
+- Node.js 26.12.0（キャッシュハンドラの `.ts` を Node.js の型除去でそのまま読み込むため、22.18 以降が必要）
 - Redis 8.6.1（検証時点の Docker の `redis:alpine` イメージ）
 
 ## 構成
@@ -16,7 +16,7 @@ Next.js 16.5 で入ったクロスデプロイキャッシュ（`'use cache: rem
 | ファイル | 内容 |
 |---|---|
 | `next.config.ts` | `cacheComponents: true` と、`remote` 用のキャッシュハンドラを設定 |
-| `cache-handlers/redis-handler.mjs` | Redis に保存する最小限のキャッシュハンドラ。`HIT` / `MISS` / `SET` をログに出す。タグによる再検証は実装していない |
+| `cache-handlers/redis-handler.ts` | Redis に保存する最小限のキャッシュハンドラ（TypeScript）。`HIT` / `MISS` / `SET` をログに出す。タグによる再検証は実装していない |
 | `lib/data.ts` | A `getReport`（`lib/format.ts` を import）と B `getGreeting`（`process.env.GREETING` を読む）を同じファイルに置いたもの |
 | `lib/dynamic-env.ts` | C `getDynamicEnv`。`process.env[name]` で環境変数を動的に読む |
 | `lib/split/report.ts`、`lib/split/greeting.ts` | A・B と同じ処理を 1 ファイル 1 関数に分けた D・E |
@@ -45,7 +45,6 @@ docker compose up -d          # Redis を起動
 4. コードはそのままで `GREETING=bye` にしてデプロイ
 5. `GREETING=hello` に戻してデプロイ
 6. ビルドせず、`GREETING=bye` で `next start` だけをやり直す
-7. `next build --webpack` で 2 回デプロイ
 
 1 回だけデプロイしたい場合は `GREETING=hello ./scripts/deploy.sh` を実行します。
 
@@ -58,7 +57,6 @@ docker compose up -d          # Redis を起動
 | 4. `GREETING=bye` | 作り直し | 作り直し | 作り直し | 再利用 | 作り直し |
 | 5. `GREETING=hello` に戻す | 再利用 | 再利用 | 作り直し | 再利用 | 再利用 |
 | 6. 再起動のみ `GREETING=bye` | 再利用 | 再利用 | 再利用（値は `hello` のまま） | 再利用 | 再利用 |
-| 7. webpack ビルド | 作り直し | 作り直し | 作り直し | 作り直し | 作り直し |
 
 ビルド結果の `.next/server/server-reference-manifest.json` を見ると、キャッシュ関数ごとに `durability`（コードのハッシュと、読む環境変数の名前）が記録されています。`lib/data.ts` の A と B は同じ値を共有しており、ファイル単位で判定されていることが分かります。
 

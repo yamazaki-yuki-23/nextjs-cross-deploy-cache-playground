@@ -34,7 +34,3 @@ until curl -s -o /dev/null http://localhost:3000/about; do sleep 0.5; done
 grep '\[remote-cache\]' server.log || true
 kill $PID
 
-step "7. webpack でビルドしてデプロイ (2 回)"
-GREETING=hello ./scripts/deploy.sh --webpack
-sed -i.bak 's/about v2/about v3/' app/about/page.tsx && rm app/about/page.tsx.bak
-GREETING=hello ./scripts/deploy.sh --webpack
