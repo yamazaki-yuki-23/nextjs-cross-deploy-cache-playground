@@ -32,9 +32,10 @@ npm install
 docker compose up -d          # Redis を起動
 ./scripts/scenario.sh         # 記事の検証手順をまとめて実行
 ./scripts/encryption-key.sh   # NEXT_SERVER_ACTIONS_ENCRYPTION_KEY の検証
+./scripts/same-file-dynamic-env.sh  # 同じファイルで環境変数を動的に読む場合（Redis は使わない）
 ```
 
-どちらのスクリプトも、最初に Redis の全データを `FLUSHALL` で消します。
+`scenario.sh` と `encryption-key.sh` は、最初に Redis の全データを `FLUSHALL` で消します。
 
 `scripts/scenario.sh` は次の順にデプロイします。途中で変更したファイルは最後に `git checkout` で元に戻します。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 「デプロイ」を再現する: 本番ビルド → next start → トップページに 2 回アクセス → 停止
+# 「デプロイ」を再現する: 本番ビルド → next start → トップページに 1 回アクセス → 停止
 # 使い方: GREETING=hello ./scripts/deploy.sh [next build に渡す追加オプション]
 set -euo pipefail
 cd "$(dirname "$0")/.."
