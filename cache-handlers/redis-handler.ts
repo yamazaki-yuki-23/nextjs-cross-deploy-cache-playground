@@ -5,7 +5,7 @@
 //   enum など型除去で消せない構文は使わない
 import { createHash } from "node:crypto";
 import { createClient } from "redis";
-import type { CacheEntry, CacheHandler } from "next/dist/server/lib/cache-handlers/types";
+import type { CacheEntry, CacheHandler } from "next/cache";
 
 type StoredEntry = Omit<CacheEntry, "value"> & { value: string };
 

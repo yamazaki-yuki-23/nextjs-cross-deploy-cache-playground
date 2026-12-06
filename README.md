@@ -9,7 +9,7 @@ Next.js 16.5 で入ったクロスデプロイキャッシュ（`'use cache: rem
 - Next.js 16.5.0（`next build` の既定の Turbopack でビルド）
 - React 19.3.1
 - Node.js 26.12.0（キャッシュハンドラの `.ts` を Node.js の型除去でそのまま読み込むため、22.18 以降が必要）
-- Redis 8.6.1（検証時点の Docker の `redis:alpine` イメージ）
+- Redis 8.6.1（Docker の `redis:8.6.1-alpine` イメージ）
 
 ## 構成
 
