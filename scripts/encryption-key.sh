@@ -12,8 +12,10 @@ K3=$(openssl rand -base64 32)
 K4=$(openssl rand -base64 32)
 
 # deploy <build 時のキー> <start 時のキー>（空文字なら渡さない）
+# CLEAN=1 のときは .next を消してからビルドする（CI や Docker のまっさらなビルドを想定）
 deploy() {
   local build_key=$1 start_key=$2
+  if [ "${CLEAN:-0}" = 1 ]; then rm -rf .next; fi
   sed -i.bak -E "s/about v[0-9]+/about v$RANDOM/" app/about/page.tsx && rm app/about/page.tsx.bak
   env ${build_key:+NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=$build_key} GREETING=hello \
     npx next build > build.log 2>&1
@@ -41,3 +43,9 @@ step "5. さらに別のキー K4 を build にだけ渡す（start には渡さ
 deploy "$K4" ""
 step "6. 同じキー K4 を build にだけ渡し、無関係なページだけを変えてデプロイ"
 deploy "$K4" ""
+step "7. キーを設定せず、.next を消してからデプロイ"
+CLEAN=1 deploy "" ""
+step "8. キーを設定せず、.next を消してからもう一度デプロイ"
+CLEAN=1 deploy "" ""
+step "9. 手順5・6と同じキー K4 を build にだけ渡し、.next を消してからデプロイ"
+CLEAN=1 deploy "$K4" ""
