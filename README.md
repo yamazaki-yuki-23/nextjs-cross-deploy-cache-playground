@@ -31,7 +31,10 @@ Next.js 16.5 で入ったクロスデプロイキャッシュ（`'use cache: rem
 npm install
 docker compose up -d          # Redis を起動
 ./scripts/scenario.sh         # 記事の検証手順をまとめて実行
+./scripts/encryption-key.sh   # NEXT_SERVER_ACTIONS_ENCRYPTION_KEY の検証
 ```
+
+どちらのスクリプトも、最初に Redis の全データを `FLUSHALL` で消します。
 
 `scripts/scenario.sh` は次の順にデプロイします。途中で変更したファイルは最後に `git checkout` で元に戻します。
 
@@ -62,6 +65,19 @@ docker compose up -d          # Redis を起動
 npx next build
 node -e 'const m=require("./.next/server/server-reference-manifest.json");for(const v of Object.values(m.node))console.log(v.filename,JSON.stringify(v.durability))'
 ```
+
+### 暗号化キーの検証（`scripts/encryption-key.sh`）
+
+`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` を変えながら、無関係なページだけを変えてデプロイします。
+
+| 手順 | A | B | C | D | E |
+|---|---|---|---|---|---|
+| 2. 同じキーを build と start に渡す | 再利用 | 再利用 | 作り直し | 再利用 | 再利用 |
+| 3. 別のキーを build と start に渡す | 作り直し | 作り直し | 作り直し | 作り直し | 作り直し |
+| 5. 別のキーを build にだけ渡す | 作り直し | 作り直し | 作り直し | 作り直し | 作り直し |
+| 6. 同じキーを build にだけ渡す | 再利用 | 再利用 | 作り直し | 再利用 | 再利用 |
+
+キーを build にだけ渡した場合も、値が変わるとキャッシュは作り直しになりました。
 
 ## 関連記事
 

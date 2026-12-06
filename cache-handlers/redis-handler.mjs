@@ -1,4 +1,4 @@
-// 'use cache: remote' 用の最小限の Redis キャッシュハンドラ（検証用）
+// 'use cache: remote' 用の最小限の Redis キャッシュハンドラ（検証用。本番利用は想定していない）
 // - タグによる再検証（revalidateTag など）は実装していない
 // - キャッシュキーは長いので、ログには SHA-256 の先頭 12 文字だけを出す
 import { createHash } from "node:crypto";
@@ -51,7 +51,8 @@ export default {
       await client.set(
         `use-cache:${cacheKey}`,
         JSON.stringify({ ...entry, value: value.toString("base64") }),
-        { EX: Math.max(1, Math.ceil(entry.expire)) },
+        // expire が Infinity（時間で期限切れにならない）のときは TTL を付けない
+        Number.isFinite(entry.expire) ? { EX: Math.max(1, Math.ceil(entry.expire)) } : {},
       );
       log("SET ", short(cacheKey));
     })();
